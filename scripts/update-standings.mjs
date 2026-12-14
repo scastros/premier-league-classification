@@ -1,0 +1,276 @@
+#!/usr/bin/env node
+/**
+ * Scheduled (not live) Premier League standings updater — two interchangeable
+ * data providers, chosen by which secret exists:
+ *
+ *   FIVEDOLLAR_FOOTBALL_API_KEY  -> 5DollarFootballAPI (free tier allows
+ *                                   commercial display with footer credit)
+ *   FOOTBALL_DATA_TOKEN          -> football-data.org (free tier is
+ *                                   non-commercial only)
+ *
+ * If both are set, 5DollarFootballAPI wins (it is the monetization-safe
+ * one). Run by GitHub Actions once a day (see
+ * .github/workflows/update-table.yml). The page itself never calls either
+ * API, so visitors never see live/in-play results and no key is exposed
+ * in the browser.
+ *
+ * Usage:
+ *   FIVEDOLLAR_FOOTBALL_API_KEY=xxxx node scripts/update-standings.mjs
+ *   FOOTBALL_DATA_TOKEN=xxxx         node scripts/update-standings.mjs
+ *   node scripts/update-standings.mjs --input tests/sample-standings.json
+ *   node scripts/update-standings.mjs --input tests/sample-5dollar-standings.json
+ *
+ * Exit codes: 0 = ok (changed or unchanged), 1 = failed, old file kept.
+ * Any payload that does not validate as a complete, arithmetically
+ * consistent 20-club table is rejected and yesterday's table stays up.
+ */
+import { readFile, writeFile } from "node:fs/promises";
+import { dirname, join } from "node:path";
+import { fileURLToPath } from "node:url";
+
+const root = join(dirname(fileURLToPath(import.meta.url)), "..");
+const outPath = join(root, "standings.json");
+
+// Premier League league id from the 5DollarFootballAPI coverage page.
+const FIVEDOLLAR_URL =
+  "https://api.5dollarfootballapi.com/v1/standings?league=4160026622&type=total";
+const FOOTBALL_DATA_URL =
+  "https://api.football-data.org/v4/competitions/PL/standings";
+
+// Badge colours + short codes, keyed by normalised club name so both
+// providers (one sends TLAs, the other only names) render identically.
+const CLUBS = {
+  "arsenal": ["ARS", "#ef0107"], "arsenal fc": ["ARS", "#ef0107"],
+  "manchester city": ["MCI", "#6cabdd"], "man city": ["MCI", "#6cabdd"],
+  "brighton & hove albion": ["BHA", "#0057b8"], "brighton": ["BHA", "#0057b8"],
+  "liverpool": ["LIV", "#c8102e"], "liverpool fc": ["LIV", "#c8102e"],
+  "brentford": ["BRE", "#e30613"], "brentford fc": ["BRE", "#e30613"],
+  "leeds united": ["LEE", "#b8860b"], "leeds": ["LEE", "#b8860b"],
+  "chelsea": ["CHE", "#034694"], "chelsea fc": ["CHE", "#034694"],
+  "aston villa": ["AVL", "#670e36"],
+  "newcastle united": ["NEW", "#241f20"], "newcastle": ["NEW", "#241f20"],
+  "bournemouth": ["BOU", "#da291c"], "afc bournemouth": ["BOU", "#da291c"],
+  "hull city": ["HUL", "#f5a800"], "hull": ["HUL", "#f5a800"],
+  "tottenham hotspur": ["TOT", "#132257"], "tottenham": ["TOT", "#132257"],
+  "everton": ["EVE", "#003399"], "everton fc": ["EVE", "#003399"],
+  "nottingham forest": ["NFO", "#dd0000"], "nottm forest": ["NFO", "#dd0000"],
+  "coventry city": ["COV", "#59b7e3"], "coventry": ["COV", "#59b7e3"],
+  "fulham": ["FUL", "#444444"], "fulham fc": ["FUL", "#444444"],
+  "sunderland": ["SUN", "#eb172b"], "sunderland afc": ["SUN", "#eb172b"],
+  "ipswich town": ["IPS", "#3a64a3"], "ipswich": ["IPS", "#3a64a3"],
+  "manchester united": ["MUN", "#da291c"], "man united": ["MUN", "#da291c"],
+  "crystal palace": ["CRY", "#1b458f"],
+  "west ham united": ["WHU", "#7a263a"], "west ham": ["WHU", "#7a263a"],
+  "wolverhampton wanderers": ["WOL", "#b8860b"], "wolves": ["WOL", "#b8860b"],
+  "burnley": ["BUR", "#6c1d45"], "leicester city": ["LEI", "#003090"],
+  "southampton": ["SOU", "#d71920"], "sheffield united": ["SHU", "#ee2737"],
+  "luton town": ["LUT", "#f78f1e"], "middlesbrough": ["MID", "#e11b22"],
+  "west bromwich albion": ["WBA", "#122f67"], "norwich city": ["NOR", "#00a650"],
+  "watford": ["WAT", "#b8860b"], "stoke city": ["STK", "#e03a3e"],
+};
+
+function fail(message) {
+  console.error(`update-standings: ${message}`);
+  console.error("Keeping the previous standings.json unchanged.");
+  process.exit(1);
+}
+
+function normalise(name) {
+  return String(name || "").trim().toLowerCase();
+}
+
+function clubStyle(name, tla) {
+  const known = CLUBS[normalise(name)];
+  if (known) return { code: known[0], colour: known[1] };
+  const code = tla || normalise(name).replace(/[^a-záéíóúñ]/gi, "").slice(0, 3).toUpperCase() || "?";
+  return { code, colour: "#44546a" };
+}
+
+// First numeric value among alias field names (providers differ, and the
+// 5DollarFootballAPI docs only exemplify the corner-table shape, so the
+// total-table parser accepts the plausible spellings and validation
+// below rejects anything that does not add up).
+function num(row, aliases) {
+  // Accept numbers and numeric strings, at the top level or nested under
+  // a stats/total/all object (the provider's total-table shape is not
+  // exemplified in its docs, only the corner table is).
+  const scopes = [row, row?.stats, row?.total, row?.all, row?.overall];
+  for (const scope of scopes) {
+    for (const key of aliases) {
+      const value = scope?.[key];
+      if (typeof value === "number" && Number.isFinite(value)) return value;
+      if (typeof value === "string" && value.trim() !== "" && Number.isFinite(Number(value))) {
+        return Number(value);
+      }
+    }
+  }
+  return undefined;
+}
+
+function validate(teams) {
+  if (!Array.isArray(teams) || teams.length !== 20) {
+    fail(`expected a 20-team table, got ${Array.isArray(teams) ? teams.length : "none"}.`);
+  }
+  const positions = new Set();
+  for (const team of teams) {
+    if (!team.name || [team.position, team.played, team.won, team.drawn,
+      team.lost, team.goalsFor, team.goalsAgainst, team.points]
+      .some((n) => typeof n !== "number" || !Number.isFinite(n))) {
+      fail(`incomplete row for ${team.name || team.code || "unknown club"}.`);
+    }
+    if (positions.has(team.position) || team.position < 1 || team.position > 20) {
+      fail(`bad or duplicated position ${team.position} (${team.name}).`);
+    }
+    positions.add(team.position);
+    if (team.won + team.drawn + team.lost !== team.played) {
+      fail(`played does not equal W+D+L for ${team.name}.`);
+    }
+    if (team.won * 3 + team.drawn !== team.points) {
+      fail(`points do not equal 3*W+D for ${team.name}.`);
+    }
+    if (team.goalDifference !== team.goalsFor - team.goalsAgainst) {
+      fail(`goal difference does not equal GF-GA for ${team.name}.`);
+    }
+  }
+  return teams.sort((a, b) => a.position - b.position);
+}
+
+function fromFootballData(payload) {
+  const total = (payload.standings || []).find((s) => s.type === "TOTAL") || payload.standings?.[0];
+  const table = total?.table;
+  if (!Array.isArray(table)) fail("football-data.org payload has no standings table.");
+  const teams = table.map((row) => {
+    const name = row.team?.shortName || row.team?.name;
+    const { code, colour } = clubStyle(name, row.team?.tla);
+    return {
+      position: row.position, name, code, colour,
+      played: row.playedGames, won: row.won, drawn: row.draw, lost: row.lost,
+      goalsFor: row.goalsFor, goalsAgainst: row.goalsAgainst,
+      goalDifference: row.goalDifference, points: row.points,
+      form: (row.form || "").replace(/,/g, ""),
+    };
+  });
+  return {
+    teams: validate(teams),
+    matchday: payload.season?.currentMatchday ?? null,
+    season: payload.season?.startDate
+      ? `${payload.season.startDate.slice(0, 4)}–${String(Number(payload.season.startDate.slice(0, 4)) + 1).slice(2)}`
+      : "2026–27",
+    source: "football-data.org",
+    sourceLabel: "football-data.org",
+    sourceUrl: "https://www.football-data.org/",
+    attribution: "Football data by football-data.org",
+  };
+}
+
+function fromFiveDollar(payload) {
+  const data = payload?.data;
+  const table = data?.table;
+  if (payload?.success !== 1 || !Array.isArray(table)) {
+    fail("5DollarFootballAPI payload has no standings table (check the key, plan and league id).");
+  }
+  const teams = table.map((row) => {
+    const name = row.team?.name || row.name;
+    const { code, colour } = clubStyle(name, row.team?.short_name || row.team?.tla);
+    const goalsFor = num(row, ["goals_for", "goalsFor", "gf", "scored", "total_for"]);
+    const goalsAgainst = num(row, ["goals_against", "goalsAgainst", "ga", "conceded", "total_against"]);
+    const gd = num(row, ["goal_difference", "goalDifference", "goal_diff", "gd", "difference", "diff"]);
+    return {
+      position: num(row, ["position", "rank", "pos"]),
+      name, code, colour,
+      played: num(row, ["played", "played_games", "playedGames", "matches", "matches_played", "p"]),
+      won: num(row, ["won", "wins", "win", "w"]),
+      drawn: num(row, ["drawn", "draws", "draw", "d"]),
+      lost: num(row, ["lost", "losses", "lose", "l"]),
+      goalsFor, goalsAgainst,
+      goalDifference: gd ?? (typeof goalsFor === "number" && typeof goalsAgainst === "number"
+        ? goalsFor - goalsAgainst : undefined),
+      points: num(row, ["points", "pts"]),
+      form: String(row.form || "").replace(/[^WDL]/gi, "").toUpperCase(),
+    };
+  });
+  const incomplete = teams.find((t) => [t.position, t.played, t.won, t.drawn,
+    t.lost, t.goalsFor, t.goalsAgainst, t.points].some((n) => typeof n !== "number"));
+  if (incomplete) {
+    console.error("Provider row shape (first row): " + JSON.stringify(table[0]).slice(0, 800));
+  }
+  // Season arrives as e.g. "26/27"; render as "2026–27".
+  const rawSeason = String(data.season || "");
+  const seasonMatch = rawSeason.match(/^(\d{2})\/(\d{2})$/);
+  return {
+    teams: validate(teams),
+    // Provider "round" proved unreliable (23 while clubs had played 15-17);
+    // only trust it when it matches games played, else derive from played.
+    matchday: (() => { const maxPlayed = Math.max(...teams.map((t) => t.played || 0));
+      return typeof data.round === "number" && Math.abs(data.round - maxPlayed) <= 1
+        ? data.round : maxPlayed || null; })(),
+    season: seasonMatch ? `20${seasonMatch[1]}–${seasonMatch[2]}` : "2026–27",
+    source: "5DollarFootballAPI",
+    sourceLabel: "5DollarFootballAPI",
+    sourceUrl: "https://5dollarfootballapi.com",
+    // Exact credit wording the free tier requires in a visible footer.
+    attribution: "Football data by 5DollarFootballAPI",
+  };
+}
+
+async function loadPayload() {
+  const inputIndex = process.argv.indexOf("--input");
+  if (inputIndex !== -1) {
+    const path = process.argv[inputIndex + 1];
+    if (!path) fail("--input needs a file path");
+    const payload = JSON.parse(await readFile(path, "utf8"));
+    // Detect the provider from the payload shape, for offline tests.
+    return payload?.data?.table ? fromFiveDollar(payload) : fromFootballData(payload);
+  }
+
+  const fiveDollarKey = process.env.FIVEDOLLAR_FOOTBALL_API_KEY;
+  if (fiveDollarKey) {
+    const response = await fetch(FIVEDOLLAR_URL, {
+      headers: { Authorization: `Bearer ${fiveDollarKey}`, Accept: "application/json" },
+      redirect: "follow", // league-id merges answer 301 to the surviving id
+    });
+    if (!response.ok) {
+      fail(`5DollarFootballAPI returned HTTP ${response.status}. Check the key and free-tier limits.`);
+    }
+    return fromFiveDollar(await response.json());
+  }
+
+  const token = process.env.FOOTBALL_DATA_TOKEN;
+  if (!token) {
+    fail("No data key set. Add FIVEDOLLAR_FOOTBALL_API_KEY (monetization-safe) " +
+      "or FOOTBALL_DATA_TOKEN as a GitHub Actions secret (see README.md).");
+  }
+  const response = await fetch(FOOTBALL_DATA_URL, {
+    headers: { "X-Auth-Token": token, Accept: "application/json" },
+  });
+  if (!response.ok) {
+    fail(`football-data.org returned HTTP ${response.status}. Check the token and free-tier limits.`);
+  }
+  return fromFootballData(await response.json());
+}
+
+const { teams, matchday, season, source, sourceLabel, sourceUrl, attribution } = await loadPayload();
+
+let previous = null;
+try { previous = JSON.parse(await readFile(outPath, "utf8")); } catch { /* first run */ }
+
+if (previous && JSON.stringify(previous.teams) === JSON.stringify(teams)
+  && previous.source === source) {
+  console.log(`Standings unchanged (${source}); standings.json left as-is.`);
+  process.exit(0);
+}
+
+const data = {
+  competition: "Premier League",
+  season,
+  matchday,
+  updatedAt: new Date().toISOString(),
+  updateMode: "scheduled-daily-not-live",
+  source,
+  sourceUrl,
+  attribution,
+  teams,
+};
+
+await writeFile(outPath, JSON.stringify(data, null, 2) + "\n");
+console.log(`Updated standings.json from ${source}: ${teams[0].name} top on ${teams[0].points} pts, ${teams[19].name} bottom on ${teams[19].points} pts.`);
