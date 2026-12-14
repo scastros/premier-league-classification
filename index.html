@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="light dark">
-<meta name="description" content="Premier League 2026–27 classification table.">
+<meta name="description" content="Premier League 2026–27 table: positions, points, form, European places and relegation, updated daily. Snapshot, not live results.">
 <link rel="icon" href="data:,">
 <title>Premier League Classification 2026–27</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -175,6 +175,19 @@
   }
   @media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
 </style>
+<link rel="canonical" href="https://premier-league-classification.pages.dev/">
+<link rel="alternate" hreflang="en" href="https://premier-league-classification.pages.dev/en/">
+<link rel="alternate" hreflang="es" href="https://premier-league-classification.pages.dev/es/">
+<link rel="alternate" hreflang="fr" href="https://premier-league-classification.pages.dev/fr/">
+<link rel="alternate" hreflang="de" href="https://premier-league-classification.pages.dev/de/">
+<link rel="alternate" hreflang="it" href="https://premier-league-classification.pages.dev/it/">
+<link rel="alternate" hreflang="pt" href="https://premier-league-classification.pages.dev/pt/">
+<link rel="alternate" hreflang="x-default" href="https://premier-league-classification.pages.dev/">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://premier-league-classification.pages.dev/">
+<meta property="og:description" content="Premier League 2026–27 table: positions, points, form, European places and relegation, updated daily. Snapshot, not live results.">
+<meta name="twitter:card" content="summary">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "WebPage", "name": "Premier League classification 2026–27", "description": "Premier League 2026–27 table: positions, points, form, European places and relegation, updated daily. Snapshot, not live results.", "url": "https://premier-league-classification.pages.dev/", "inLanguage": "en", "isPartOf": {"@type": "WebSite", "name": "Premier League Classification", "url": "https://premier-league-classification.pages.dev/"}}</script>
 </head>
 <body>
 
@@ -497,8 +510,7 @@
   applyStrings();
   document.getElementById("lang-select").addEventListener("change", function(e){
     try { localStorage.setItem("lang", JSON.stringify([e.target.value])); } catch(err){}
-    var url = new URL(location.href); url.searchParams.set("lang", e.target.value);
-    location.href = url.toString();
+    location.href = "/" + e.target.value + "/";
   });
 </script>
 </body>
