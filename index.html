@@ -388,6 +388,7 @@
     [19,"Manchester United","MUN","#da291c",15,2,5,8,19,32,"LLLWL"],
     [20,"Crystal Palace","CRY","#1b458f",15,3,2,10,20,36,"LLLDW"]
   ];
+  function clubSlug(n){return n.normalize('NFKD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');}
   function zone(pos){
     if (pos <= 4) return "z-ucl";
     if (pos === 5) return "z-uel";

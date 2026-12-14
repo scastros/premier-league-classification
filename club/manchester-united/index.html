@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Manchester United league position — Premier League table 2026–27</title>
+<meta name="description" content="What position is Manchester United in the Premier League? Manchester United are 19th with 11 points from 15 games. Updated daily, snapshot not live.">
+<link rel="canonical" href="https://premier-league-classification.pages.dev/club/manchester-united/">
+<style>body{font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;max-width:760px;margin:0 auto;padding:24px 18px 48px;line-height:1.6;color:#14202e;background:#f7f9fc}h1{font-size:2rem;margin:.2em 0}.pos{font-size:3rem;font-weight:800}nav a{margin-right:14px}a{color:#0b5cad}.card{background:#fff;border:1px solid #dde5ee;border-radius:14px;padding:20px 22px}table{width:100%;border-collapse:collapse}td,th{padding:8px;border-bottom:1px solid #e6edf5;text-align:center}footer{margin-top:32px;font-size:.9rem;color:#5a6b7d}.badge{display:inline-block;color:#fff;border-radius:8px;padding:2px 10px;font-weight:700}</style></head><body>
+<nav><a href="/">← Premier League table</a><a href="/es/">Español</a><a href="/about/">About</a><a href="/privacy/">Privacy</a></nav>
+<main class="card">
+<span class="badge" style="background:#da291c">MUN</span>
+<h1>Manchester United</h1>
+<p class="pos" id="pos">19</p>
+<p id="summary-en">Manchester United are <strong>19th</strong> in the Premier League with <strong>11 points</strong> from 15 games (2 won, 5 drawn, 8 lost; goal difference -13).</p>
+<p lang="es" id="summary-es">El Manchester United va <strong>19º</strong> en Premier League con <strong>11 puntos</strong> en 15 partidos (2 ganados, 5 empatados, 8 perdidos; diferencia de goles -13). ¿Cómo van? Así van.</p>
+<table><tr><th>P</th><th>W</th><th>D</th><th>L</th><th>GF</th><th>GA</th><th>GD</th><th>Pts</th></tr>
+<tr id="row"><td>15</td><td>2</td><td>5</td><td>8</td><td>19</td><td>32</td><td>-13</td><td><strong>11</strong></td></tr></table>
+<p>See the <a href="/">full Premier League classification table</a> for European places and relegation. Table updated daily on a schedule — a dated snapshot, not live results.</p>
+</main>
+<footer>Unofficial fan page — not affiliated with Premier League or any club. Football data by <a href="https://5dollarfootballapi.com">5DollarFootballAPI</a>.</footer>
+<script>
+fetch("../../standings.json",{cache:"no-cache"}).then(function(r){return r.json();}).then(function(data){
+  var t=data.teams.filter(function(x){return x.code==="MUN";})[0]; if(!t) return;
+  var gd=t.goalDifference>0?"+"+t.goalDifference:t.goalDifference;
+  document.getElementById("pos").textContent=t.position;
+  document.getElementById("summary-en").innerHTML=t.name+" are <strong>"+t.position+"th</strong> in the Premier League with <strong>"+t.points+" points</strong> from "+t.played+" games ("+t.won+" won, "+t.drawn+" drawn, "+t.lost+" lost; goal difference "+gd+").";
+  document.getElementById("summary-es").innerHTML="El "+t.name+" va <strong>"+t.position+"º</strong> en Premier League con <strong>"+t.points+" puntos</strong> en "+t.played+" partidos ("+t.won+" ganados, "+t.drawn+" empatados, "+t.lost+" perdidos; diferencia de goles "+gd+"). ¿Cómo van? Así van.";
+  document.getElementById("row").innerHTML="<td>"+t.played+"</td><td>"+t.won+"</td><td>"+t.drawn+"</td><td>"+t.lost+"</td><td>"+t.goalsFor+"</td><td>"+t.goalsAgainst+"</td><td>"+gd+"</td><td><strong>"+t.points+"</strong></td>";
+}).catch(function(){});
+</script></body></html>
