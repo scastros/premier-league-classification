@@ -2,7 +2,7 @@
   "competition": "Premier League",
   "season": "2026–27",
   "matchday": 15,
-  "updatedAt": "2026-12-14T10:20:09.406Z",
+  "updatedAt": "2026-12-14T10:44:36.089Z",
   "updateMode": "scheduled-daily-not-live",
   "source": "5DollarFootballAPI",
   "sourceUrl": "https://5dollarfootballapi.com",
@@ -21,11 +21,11 @@
       "goalsAgainst": 12,
       "goalDifference": 13,
       "points": 34,
-      "form": "DDDDW"
+      "form": ""
     },
     {
       "position": 2,
-      "name": "Manchester City",
+      "name": "Man City",
       "code": "MCI",
       "colour": "#6cabdd",
       "played": 15,
@@ -36,11 +36,11 @@
       "goalsAgainst": 20,
       "goalDifference": 10,
       "points": 28,
-      "form": "DDWDD"
+      "form": ""
     },
     {
       "position": 3,
-      "name": "Brighton & Hove Albion",
+      "name": "Brighton",
       "code": "BHA",
       "colour": "#0057b8",
       "played": 15,
@@ -51,7 +51,7 @@
       "goalsAgainst": 11,
       "goalDifference": 17,
       "points": 27,
-      "form": "LLDDW"
+      "form": ""
     },
     {
       "position": 4,
@@ -66,7 +66,7 @@
       "goalsAgainst": 15,
       "goalDifference": 6,
       "points": 26,
-      "form": "WDWLD"
+      "form": ""
     },
     {
       "position": 5,
@@ -81,11 +81,11 @@
       "goalsAgainst": 13,
       "goalDifference": 15,
       "points": 25,
-      "form": "WWWDW"
+      "form": ""
     },
     {
       "position": 6,
-      "name": "Leeds United",
+      "name": "Leeds",
       "code": "LEE",
       "colour": "#b8860b",
       "played": 15,
@@ -96,7 +96,7 @@
       "goalsAgainst": 12,
       "goalDifference": 7,
       "points": 24,
-      "form": "WWLWD"
+      "form": ""
     },
     {
       "position": 7,
@@ -111,7 +111,7 @@
       "goalsAgainst": 27,
       "goalDifference": 3,
       "points": 23,
-      "form": "LLWWD"
+      "form": ""
     },
     {
       "position": 8,
@@ -126,11 +126,11 @@
       "goalsAgainst": 23,
       "goalDifference": 4,
       "points": 22,
-      "form": "DDWDW"
+      "form": ""
     },
     {
       "position": 9,
-      "name": "Newcastle United",
+      "name": "Newcastle",
       "code": "NEW",
       "colour": "#241f20",
       "played": 15,
@@ -141,7 +141,7 @@
       "goalsAgainst": 20,
       "goalDifference": 1,
       "points": 22,
-      "form": "DWWLW"
+      "form": ""
     },
     {
       "position": 10,
@@ -156,11 +156,11 @@
       "goalsAgainst": 21,
       "goalDifference": 0,
       "points": 22,
-      "form": "WWDLL"
+      "form": ""
     },
     {
       "position": 11,
-      "name": "Hull City",
+      "name": "Hull",
       "code": "HUL",
       "colour": "#f5a800",
       "played": 14,
@@ -171,11 +171,11 @@
       "goalsAgainst": 14,
       "goalDifference": 5,
       "points": 21,
-      "form": "LWWDW"
+      "form": ""
     },
     {
       "position": 12,
-      "name": "Tottenham Hotspur",
+      "name": "Tottenham",
       "code": "TOT",
       "colour": "#132257",
       "played": 14,
@@ -186,7 +186,7 @@
       "goalsAgainst": 13,
       "goalDifference": 3,
       "points": 20,
-      "form": "LWWDD"
+      "form": ""
     },
     {
       "position": 13,
@@ -201,11 +201,11 @@
       "goalsAgainst": 21,
       "goalDifference": -4,
       "points": 18,
-      "form": "LDLDL"
+      "form": ""
     },
     {
       "position": 14,
-      "name": "Nottingham Forest",
+      "name": "Nottm Forest",
       "code": "NFO",
       "colour": "#dd0000",
       "played": 15,
@@ -216,11 +216,11 @@
       "goalsAgainst": 20,
       "goalDifference": -5,
       "points": 15,
-      "form": "LWDDD"
+      "form": ""
     },
     {
       "position": 15,
-      "name": "Coventry City",
+      "name": "Coventry",
       "code": "COV",
       "colour": "#59b7e3",
       "played": 15,
@@ -231,7 +231,7 @@
       "goalsAgainst": 33,
       "goalDifference": -17,
       "points": 15,
-      "form": "WLWLL"
+      "form": ""
     },
     {
       "position": 16,
@@ -246,7 +246,7 @@
       "goalsAgainst": 20,
       "goalDifference": -5,
       "points": 13,
-      "form": "DLDDL"
+      "form": ""
     },
     {
       "position": 17,
@@ -261,11 +261,11 @@
       "goalsAgainst": 23,
       "goalDifference": -11,
       "points": 13,
-      "form": "DLLWD"
+      "form": ""
     },
     {
       "position": 18,
-      "name": "Ipswich Town",
+      "name": "Ipswich",
       "code": "IPS",
       "colour": "#3a64a3",
       "played": 15,
@@ -276,13 +276,13 @@
       "goalsAgainst": 31,
       "goalDifference": -13,
       "points": 12,
-      "form": "LDLLL"
+      "form": ""
     },
     {
       "position": 19,
-      "name": "Manchester United",
-      "code": "MUN",
-      "colour": "#da291c",
+      "name": "Man Utd",
+      "code": "MAN",
+      "colour": "#44546a",
       "played": 15,
       "won": 2,
       "drawn": 5,
@@ -291,7 +291,7 @@
       "goalsAgainst": 32,
       "goalDifference": -13,
       "points": 11,
-      "form": "LLLWL"
+      "form": ""
     },
     {
       "position": 20,
@@ -306,7 +306,7 @@
       "goalsAgainst": 36,
       "goalDifference": -16,
       "points": 11,
-      "form": "LLLDW"
+      "form": ""
     }
   ]
 }
