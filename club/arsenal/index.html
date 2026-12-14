@@ -9,7 +9,7 @@
 <span class="badge" style="background:#ef0107">ARS</span>
 <h1>Arsenal</h1>
 <p class="pos" id="pos">1</p>
-<p id="summary-en">Arsenal are <strong>1th</strong> in the Premier League with <strong>34 points</strong> from 15 games (10 won, 4 drawn, 1 lost; goal difference +13).</p>
+<p id="summary-en">Arsenal are <strong>1st</strong> in the Premier League with <strong>34 points</strong> from 15 games (10 won, 4 drawn, 1 lost; goal difference +13).</p>
 <p lang="es" id="summary-es">El Arsenal va <strong>1º</strong> en Premier League con <strong>34 puntos</strong> en 15 partidos (10 ganados, 4 empatados, 1 perdidos; diferencia de goles +13). ¿Cómo van? Así van.</p>
 <table><tr><th>P</th><th>W</th><th>D</th><th>L</th><th>GF</th><th>GA</th><th>GD</th><th>Pts</th></tr>
 <tr id="row"><td>15</td><td>10</td><td>4</td><td>1</td><td>25</td><td>12</td><td>+13</td><td><strong>34</strong></td></tr></table>
@@ -17,11 +17,12 @@
 </main>
 <footer>Unofficial fan page — not affiliated with Premier League or any club. Football data by <a href="https://5dollarfootballapi.com">5DollarFootballAPI</a>.</footer>
 <script>
+function ord(n){var s=["th","st","nd","rd"],v=n%100;return n+(s[(v-20)%10]||s[v]||s[0]);}
 fetch("../../standings.json",{cache:"no-cache"}).then(function(r){return r.json();}).then(function(data){
   var t=data.teams.filter(function(x){return x.code==="ARS";})[0]; if(!t) return;
   var gd=t.goalDifference>0?"+"+t.goalDifference:t.goalDifference;
   document.getElementById("pos").textContent=t.position;
-  document.getElementById("summary-en").innerHTML=t.name+" are <strong>"+t.position+"th</strong> in the Premier League with <strong>"+t.points+" points</strong> from "+t.played+" games ("+t.won+" won, "+t.drawn+" drawn, "+t.lost+" lost; goal difference "+gd+").";
+  document.getElementById("summary-en").innerHTML=t.name+" are <strong>"+ord(t.position)+"</strong> in the Premier League with <strong>"+t.points+" points</strong> from "+t.played+" games ("+t.won+" won, "+t.drawn+" drawn, "+t.lost+" lost; goal difference "+gd+").";
   document.getElementById("summary-es").innerHTML="El "+t.name+" va <strong>"+t.position+"º</strong> en Premier League con <strong>"+t.points+" puntos</strong> en "+t.played+" partidos ("+t.won+" ganados, "+t.drawn+" empatados, "+t.lost+" perdidos; diferencia de goles "+gd+"). ¿Cómo van? Así van.";
   document.getElementById("row").innerHTML="<td>"+t.played+"</td><td>"+t.won+"</td><td>"+t.drawn+"</td><td>"+t.lost+"</td><td>"+t.goalsFor+"</td><td>"+t.goalsAgainst+"</td><td>"+gd+"</td><td><strong>"+t.points+"</strong></td>";
 }).catch(function(){});
