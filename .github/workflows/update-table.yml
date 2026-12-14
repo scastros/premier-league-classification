@@ -1,0 +1,35 @@
+name: Scheduled Premier League table update (not live)
+on:
+  schedule:
+    - cron: "17 7 * * *"
+  workflow_dispatch: {}
+permissions:
+  contents: write
+concurrency:
+  group: update-table
+  cancel-in-progress: false
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Fetch finished standings and validate them
+        env:
+          FIVEDOLLAR_FOOTBALL_API_KEY: ${{ secrets.FIVEDOLLAR_FOOTBALL_API_KEY }}
+          FOOTBALL_DATA_TOKEN: ${{ secrets.FOOTBALL_DATA_TOKEN }}
+        run: node scripts/update-standings.mjs
+      - name: Commit only if the table changed
+        run: |
+          if git diff --quiet -- standings.json; then
+            echo "Table unchanged — nothing to publish."
+            exit 0
+          fi
+          git config user.name "premier-league-table-bot"
+          git config user.email "premier-league-table-bot@users.noreply.github.com"
+          git add standings.json
+          git commit -m "Scheduled standings update $(date -u +%F)"
+          git push
+          echo "Committed. Cloudflare Pages will redeploy automatically."
