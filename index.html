@@ -1,0 +1,418 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<meta name="description" content="Premier League 2026–27 classification table.">
+<link rel="icon" href="data:,">
+<title>Premier League Classification 2026–27</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700;800&family=Barlow+Condensed:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#eef1f6; --panel:#ffffff; --panel2:#f6f8fc; --ink:#101828; --muted:#5b6b82;
+    --line:#dde4ee; --accent:#e63329; --accent2:#ff7a1a;
+    --ucl:#2563eb; --uel:#f97316; --uecl:#0d9488; --rel:#dc2645;
+    --win:#16a34a; --draw:#94a3b8; --loss:#e11d48;
+    --hero:#0b1220; --hero-ink:#f4f7ff; --hero-muted:#a9b8d0;
+    --chip:#e8edf5; --shadow:0 18px 45px rgba(16,24,40,.10);
+  }
+  @media (prefers-color-scheme: dark){
+    :root{
+      --bg:#0a0f1a; --panel:#121a2a; --panel2:#0f1726; --ink:#eef3fb; --muted:#9fb0c7;
+      --line:#22314a; --chip:#1b2942; --shadow:0 18px 45px rgba(0,0,0,.45);
+    }
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{
+    margin:0; background:var(--bg); color:var(--ink);
+    font-family:"Archivo",system-ui,-apple-system,"Segoe UI",sans-serif;
+    padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px));
+  }
+  button,input,select{font:inherit;min-height:40px}
+  a{color:var(--ucl)}
+  .wrap{max-width:1080px;margin:0 auto;padding:0 16px 64px}
+
+  /* ---------- Hero ---------- */
+  .hero{
+    background:
+      radial-gradient(720px 340px at 88% -10%, rgba(255,122,26,.38), transparent 60%),
+      radial-gradient(820px 420px at -10% 110%, rgba(230,51,41,.42), transparent 60%),
+      linear-gradient(135deg,#0b1220 0%,#131f38 58%,#1a1030 100%);
+    color:var(--hero-ink); border-radius:0 0 28px 28px;
+    padding:34px 0 30px; margin-bottom:22px; overflow:hidden; position:relative;
+  }
+  .hero .wrap{padding-bottom:0}
+  .season{display:inline-flex;align-items:center;gap:8px;font-size:.78rem;font-weight:700;
+    letter-spacing:.14em;text-transform:uppercase;color:#ffb59d;
+    border:1px solid rgba(255,181,157,.4);border-radius:999px;padding:6px 12px}
+  .season .dot{width:8px;height:8px;border-radius:50%;background:var(--accent2)}
+  h1{font-family:"Barlow Condensed",sans-serif;font-weight:700;text-transform:uppercase;
+    font-size:clamp(2.6rem,8vw,4.6rem);line-height:.95;margin:16px 0 8px;letter-spacing:.01em}
+  h1 .thin{color:var(--hero-muted);font-weight:500}
+  .hero p.lede{margin:0;max-width:620px;color:var(--hero-muted);font-size:1.02rem;line-height:1.55}
+  .hero-stats{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:24px}
+  .hstat{background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.12);
+    border-radius:16px;padding:14px 16px;backdrop-filter:blur(4px)}
+  .hstat .k{font-size:.72rem;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--hero-muted)}
+  .hstat .v{font-family:"Barlow Condensed",sans-serif;font-size:1.9rem;font-weight:700;line-height:1.1;margin-top:2px}
+  .hstat .s{font-size:.82rem;color:var(--hero-muted)}
+  .snapshot{margin-top:18px;font-size:.85rem;color:var(--hero-muted)}
+  .snapshot a{color:#ffc4a8}
+
+  /* ---------- Controls ---------- */
+  .controls{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:6px 0 14px}
+  .chips{display:flex;flex-wrap:wrap;gap:8px}
+  .chip{border:1px solid var(--line);background:var(--panel);color:var(--ink);
+    border-radius:999px;padding:9px 16px;font-weight:600;font-size:.9rem;cursor:pointer;min-height:40px}
+  .chip[aria-pressed="true"]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+  .search{margin-left:auto;flex:1 1 200px;max-width:320px}
+  .search input{width:100%;border:1px solid var(--line);background:var(--panel);color:var(--ink);
+    border-radius:999px;padding:10px 16px;font-size:.95rem}
+  .search input:focus-visible,.chip:focus-visible{outline:3px solid var(--accent2);outline-offset:2px}
+
+  /* ---------- Table ---------- */
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:20px;box-shadow:var(--shadow);overflow:hidden}
+  table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
+  thead th{font-size:.72rem;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);
+    text-align:center;padding:14px 6px 10px;border-bottom:2px solid var(--line);background:var(--panel2)}
+  thead th.team-h{text-align:left;padding-left:14px}
+  tbody td{padding:11px 6px;text-align:center;border-bottom:1px solid var(--line);font-size:.95rem}
+  tbody tr:last-child td{border-bottom:none}
+  tbody tr{position:relative}
+  tbody tr:hover{background:var(--panel2)}
+  td.pos{font-family:"Barlow Condensed",sans-serif;font-weight:700;font-size:1.15rem;width:52px;position:relative}
+  td.pos::before{content:"";position:absolute;left:0;top:6px;bottom:6px;width:4px;border-radius:0 4px 4px 0;background:transparent}
+  tr.z-ucl td.pos::before{background:var(--ucl)}
+  tr.z-uel td.pos::before{background:var(--uel)}
+  tr.z-uecl td.pos::before{background:var(--uecl)}
+  tr.z-rel td.pos::before{background:var(--rel)}
+  tr.z-rel td.pos{color:var(--rel)}
+  td.team{text-align:left;padding-left:8px}
+  .team-in{display:flex;align-items:center;gap:11px;min-width:0}
+  .badge{flex:0 0 auto;width:36px;height:36px;border-radius:11px;display:grid;place-items:center;
+    font-family:"Barlow Condensed",sans-serif;font-weight:700;font-size:.82rem;letter-spacing:.04em;color:#fff}
+  .tname{font-weight:650;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  td.pts{font-family:"Barlow Condensed",sans-serif;font-weight:700;font-size:1.35rem}
+  td.gd-pos{color:var(--win);font-weight:650}
+  td.gd-neg{color:var(--loss)}
+  .form{display:inline-flex;gap:4px}
+  .form i{width:20px;height:20px;border-radius:50%;display:grid;place-items:center;
+    font-style:normal;font-size:.66rem;font-weight:800;color:#fff}
+  .form .W{background:var(--win)} .form .D{background:var(--draw)} .form .L{background:var(--loss)}
+  .empty{padding:34px 20px;text-align:center;color:var(--muted);display:none}
+  .legend{display:flex;flex-wrap:wrap;gap:8px 20px;margin-top:14px;font-size:.86rem;color:var(--muted)}
+  .legend span{display:inline-flex;align-items:center;gap:7px}
+  .legend i{width:12px;height:12px;border-radius:3px;display:inline-block}
+  .note{font-size:.86rem;color:var(--muted);line-height:1.55;margin-top:10px}
+
+  /* ---------- Sections ---------- */
+  section.block{margin-top:44px}
+  h2{font-family:"Barlow Condensed",sans-serif;text-transform:uppercase;font-weight:700;
+    font-size:clamp(1.8rem,5vw,2.5rem);line-height:1.02;margin:0 0 8px}
+  h2 .accent{color:var(--accent)}
+  .sub{color:var(--muted);line-height:1.6;max-width:720px;margin:0 0 20px}
+  .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px}
+  .tile{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:20px}
+  .tile.pick{border:2px solid var(--accent)}
+  .tile .tag{display:inline-block;font-size:.7rem;font-weight:800;letter-spacing:.12em;text-transform:uppercase;
+    background:var(--accent);color:#fff;border-radius:999px;padding:4px 10px;margin-bottom:10px}
+  .tile .tag.grey{background:var(--chip);color:var(--muted)}
+  .tile h3{margin:0 0 6px;font-size:1.12rem}
+  .tile .price{font-family:"Barlow Condensed",sans-serif;font-size:1.7rem;font-weight:700}
+  .tile .price small{font-size:.85rem;color:var(--muted);font-family:"Archivo",sans-serif;font-weight:500}
+  .tile ul{margin:10px 0 0;padding-left:18px;color:var(--muted);line-height:1.55;font-size:.92rem}
+  .tile .warn{color:var(--rel);font-weight:650}
+  .steps{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:22px;margin-top:14px}
+  .steps h3{margin:0 0 14px}
+  .steps ol{margin:0;padding:0;list-style:none;counter-reset:step;display:grid;gap:14px}
+  .steps li{counter-increment:step;display:flex;gap:14px;line-height:1.55;color:var(--muted)}
+  .steps li::before{content:counter(step);flex:0 0 auto;width:30px;height:30px;border-radius:50%;
+    background:var(--ink);color:var(--bg);display:grid;place-items:center;font-weight:800;font-size:.9rem}
+  .steps b{color:var(--ink)}
+  code{background:var(--chip);border-radius:6px;padding:1px 7px;font-size:.88em;color:var(--ink)}
+  .btn{display:inline-flex;align-items:center;gap:8px;background:var(--accent);color:#fff;border:none;
+    border-radius:999px;padding:12px 22px;font-weight:700;cursor:pointer;font-size:.95rem;min-height:44px}
+  .btn:active{transform:translateY(1px)}
+  .btn:focus-visible{outline:3px solid var(--accent2);outline-offset:2px}
+  .dl-row{display:flex;flex-wrap:wrap;gap:14px;align-items:center;margin-top:18px}
+  .dl-row p{margin:0;color:var(--muted);font-size:.9rem;max-width:480px;line-height:1.5}
+
+  .estimator{background:var(--hero);color:var(--hero-ink);border-radius:20px;padding:24px;margin-top:14px;
+    background-image:radial-gradient(560px 260px at 100% 0%,rgba(255,122,26,.35),transparent 60%),
+                     linear-gradient(135deg,#0b1220,#16233f)}
+  .estimator h3{margin:0 0 4px;font-size:1.15rem}
+  .estimator p{color:var(--hero-muted);line-height:1.55;margin:0 0 18px;font-size:.92rem;max-width:640px}
+  .est-grid{display:grid;grid-template-columns:1fr 1fr auto;gap:22px;align-items:end}
+  .est-grid label{display:block;font-size:.78rem;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--hero-muted);margin-bottom:8px}
+  .est-grid output{font-family:"Barlow Condensed",sans-serif;font-size:1.5rem;font-weight:700;display:block;margin-top:4px}
+  input[type="range"]{width:100%;accent-color:var(--accent2);height:40px}
+  .est-result{text-align:right}
+  .est-result .k{font-size:.78rem;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--hero-muted)}
+  .est-result .v{font-family:"Barlow Condensed",sans-serif;font-size:3rem;font-weight:700;line-height:1;color:#ffb59d}
+  .est-result .s{color:var(--hero-muted);font-size:.85rem}
+
+  footer{margin-top:48px;border-top:1px solid var(--line);padding-top:18px;color:var(--muted);
+    font-size:.86rem;line-height:1.6}
+  footer a{word-break:break-word}
+
+  @media (max-width:760px){
+    .hero-stats{grid-template-columns:repeat(2,1fr)}
+    .est-grid{grid-template-columns:1fr}
+    .est-result{text-align:left}
+    .search{margin-left:0;max-width:none;flex-basis:100%}
+    .col-w,.col-d,.col-l,.col-gf,.col-ga{display:none}
+    td.team{padding-left:4px}
+    .badge{width:32px;height:32px}
+    tbody td{padding:10px 4px;font-size:.92rem}
+  }
+  @media (max-width:420px){
+    .col-form{display:none}
+    .tname{font-size:.92rem}
+  }
+  @media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+
+<header class="hero">
+  <div class="wrap">
+    <span class="season"><span class="dot"></span>Premier League · 2026–27</span>
+    <h1>Premier League <span class="thin">/ Table</span></h1>
+    <p class="lede"><span id="lede-leader">Arsenal lead the way — 6 points clear at the top.</span> Below is the full 20-club table.</p>
+    <div class="hero-stats">
+      <div class="hstat"><div class="k">Leader</div><div class="v" id="stat-leader">Arsenal</div><div class="s" id="stat-leader-sub">34 pts from 15</div></div>
+      <div class="hstat"><div class="k">Gap to 2nd</div><div class="v" id="stat-gap">6 pts</div><div class="s" id="stat-gap-sub">Manchester City, 28 pts</div></div>
+      <div class="hstat"><div class="k">Best attack</div><div class="v" id="stat-attack">30 goals</div><div class="s" id="stat-attack-sub">Manchester City · GD +10</div></div>
+      <div class="hstat"><div class="k">Bottom</div><div class="v" id="stat-bottom">Crystal Palace</div><div class="s" id="stat-bottom-sub">11 pts</div></div>
+    </div>
+    <p class="snapshot">Table updated <strong id="updated-date">13 December 2026</strong>
+      · Matchday <span id="matchday">15</span> · <strong>Snapshot, not live results.</strong>
+      Source: <a id="source-link" href="https://sportra.app/league/premier-league-5b517296-e7fb-4176-8642-19e4aa97c812/standings">initial snapshot</a>.</p>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <div class="controls" role="group" aria-label="Filter the table">
+    <div class="chips">
+      <button class="chip" data-filter="all" aria-pressed="true">All 20</button>
+      <button class="chip" data-filter="europe" aria-pressed="false">Europe</button>
+      <button class="chip" data-filter="ucl" aria-pressed="false">Champions League</button>
+      <button class="chip" data-filter="rel" aria-pressed="false">Relegation</button>
+    </div>
+    <div class="search">
+      <input id="q" type="search" placeholder="Search a club…" aria-label="Search a club">
+    </div>
+  </div>
+
+  <div class="card">
+    <table aria-label="Premier League 2026–27 classification">
+      <thead>
+        <tr>
+          <th scope="col">#</th>
+          <th scope="col" class="team-h">Club</th>
+          <th scope="col" title="Played">P</th>
+          <th scope="col" class="col-w" title="Won">W</th>
+          <th scope="col" class="col-d" title="Drawn">D</th>
+          <th scope="col" class="col-l" title="Lost">L</th>
+          <th scope="col" class="col-gf" title="Goals for">GF</th>
+          <th scope="col" class="col-ga" title="Goals against">GA</th>
+          <th scope="col" title="Goal difference">GD</th>
+          <th scope="col" class="col-form">Form</th>
+          <th scope="col" title="Points">Pts</th>
+        </tr>
+      </thead>
+      <tbody id="rows">
+        <tr class="z-ucl" data-pos="1" data-name="arsenal"><td class="pos">1</td><td class="team"><div class="team-in"><span class="badge" style="background:#ef0107">ARS</span><span class="tname">Arsenal</span></div></td><td>15</td><td class="col-w">10</td><td class="col-d">4</td><td class="col-l">1</td><td class="col-gf">25</td><td class="col-ga">12</td><td class="gd-pos">+13</td><td class="col-form"><span class="form"><i class="D" title="Draw">D</i><i class="D" title="Draw">D</i><i class="D" title="Draw">D</i><i class="D" title="Draw">D</i><i class="W" title="Win">W</i></span></td><td class="pts">34</td></tr>
+        <tr class="z-ucl" data-pos="2" data-name="manchester city"><td class="pos">2</td><td class="team"><div class="team-in"><span class="badge" style="background:#6cabdd">MCI</span><span class="tname">Manchester City</span></div></td><td>15</td><td class="col-w">8</td><td class="col-d">4</td><td class="col-l">3</td><td class="col-gf">30</td><td class="col-ga">20</td><td class="gd-pos">+10</td><td class="col-form"><span class="form"><i class="D" title="Draw">D</i><i class="D" title="Draw">D</i><i class="W" title="Win">W</i><i class="D" title="Draw">D</i><i class="D" title="Draw">D</i></span></td><td class="pts">28</td></tr>
+        <tr class="z-ucl" data-pos="3" data-name="brighton &amp; hove albion"><td class="pos">3</td><td class="team"><div class="team-in"><span class="badge" style="background:#0057b8">BHA</span><span class="tname">Brighton &amp; Hove Albion</span></div></td><td>15</td><td class="col-w">8</td><td class="col-d">3</td><td class="col-l">4</td><td class="col-gf">28</td><td class="col-ga">11</td><td class="gd-pos">+17</td><td class="col-form"><span class="form"><i class="L" title="Loss">L</i><i class="L" title="Loss">L</i><i class="D" title="Draw">D</i><i class="D" title="Draw">D</i><i class="W" title="Win">W</i></span></td><td class="pts">27</td></tr>
+        <tr class="z-ucl" data-pos="4" data-name="liverpool"><td class="pos">4</td><td class="team"><div class="team-in"><span class="badge" style="background:#c8102e">LIV</span><span class="tname">Liverpool</span></div></td><td>15</td><td class="col-w">7</td><td class="col-d">5</td><td class="col-l">3</td><td class="col-gf">21</td><td class="col-ga">15</td><td class="gd-pos">+6</td><td class="col-form"><span class="form"><i class="W" title="Win">W</i><i class="D" title="Draw">D</i><i class="W" title="Win">W</i><i class="L" title="Loss">L</i><i class="D" title="Draw">D</i></span></td><td class="pts">26</td></tr>
+        <tr class="z-uel" data-pos="5" data-name="brentford"><td class="pos">5</td><td class="team"><div class="team-in"><span class="badge" style="background:#e30613">BRE</span><span class="tname">Brentford</span></div></td><td>15</td><td class="col-w">6</td><td class="col-d">7</td><td class="col-l">2</td><td class="col-gf">28</td><td class="col-ga">13</td><td class="gd-pos">+15</td><td class="col-form"><span class="form"><i class="W" title="Win">W</i><i class="W" title="Win">W</i><i class="W" title="Win">W</i><i class="D" title="Draw">D</i><i class="W" title="Win">W</i></span></td><td class="pts">25</td></tr>
+        <tr class="z-uecl" data-pos="6" data-name="leeds united"><td class="pos">6</td><td class="team"><div class="team-in"><span class="badge" style="background:#b8860b">LEE</span><span class="tname">Leeds United</span></div></td><td>15</td><td class="col-w">6</td><td class="col-d">6</td><td class="col-l">3</td><td class="col-gf">19</td><td class="col-ga">12</td><td class="gd-pos">+7</td><td class="col-form"><span class="form"><i class="W" title="Win">W</i><i class="W" title="Win">W</i><i class="L" title="Loss">L</i><i class="W" title="Win">W</i><i class="D" title="Draw">D</i></span></td><td class="pts">24</td></tr>
+        <tr class="" data-pos="7" data-name="chelsea"><td class="pos">7</td><td class="team"><div class="team-in"><span class="badge" style="background:#034694">CHE</span><span class="tname">Chelsea</span></div></td><td>15</td><td class="col-w">7</td><td class="col-d">2</td><td class="col-l">6</td><td class="col-gf">30</td><td class="col-ga">27</td><td class="gd-pos">+3</td><td class="col-form"><span class="form"><i class="L" title="Loss">L</i><i class="L" title="Loss">L</i><i class="W" title="Win">W</i><i class="W" title="Win">W</i><i class="D" title="Draw">D</i></span></td><td class="pts">23</td></tr>
+        <tr class="" data-pos="8" data-name="aston villa"><td class="pos">8</td><td class="team"><div class="team-in"><span class="badge" style="background:#670e36">AVL</span><span class="tname">Aston Villa</span></div></td><td>15</td><td class="col-w">5</td><td class="col-d">7</td><td class="col-l">3</td><td class="col-gf">27</td><td class="col-ga">23</td><td class="gd-pos">+4</td><td class="col-form"><span class="form"><i class="D" title="Draw">D</i><i class="D" title="Draw">D</i><i class="W" title="Win">W</i><i class="D" title="Draw">D</i><i class="W" title="Win">W</i></span></td><td class="pts">22</td></tr>
+        <tr class="" data-pos="9" data-name="newcastle united"><td class="pos">9</td><td class="team"><div class="team-in"><span class="badge" style="background:#241f20">NEW</span><span class="tname">Newcastle United</span></div></td><td>15</td><td class="col-w">6</td><td class="col-d">4</td><td class="col-l">5</td><td class="col-gf">21</td><td class="col-ga">20</td><td class="gd-pos">+1</td><td class="col-form"><span class="form"><i class="D" title="Draw">D</i><i class="W" title="Win">W</i><i class="W" title="Win">W</i><i class="L" title="Loss">L</i><i class="W" title="Win">W</i></span></td><td class="pts">22</td></tr>
+        <tr class="" data-pos="10" data-name="bournemouth"><td class="pos">10</td><td class="team"><div class="team-in"><span class="badge" style="background:#da291c">BOU</span><span class="tname">Bournemouth</span></div></td><td>15</td><td class="col-w">6</td><td class="col-d">4</td><td class="col-l">5</td><td class="col-gf">21</td><td class="col-ga">21</td><td class="">0</td><td class="col-form"><span class="form"><i class="W" title="Win">W</i><i class="W" title="Win">W</i><i class="D" title="Draw">D</i><i class="L" title="Loss">L</i><i class="L" title="Loss">L</i></span></td><td class="pts">22</td></tr>
+        <tr class="" data-pos="11" data-name="hull city"><td class="pos">11</td><td class="team"><div class="team-in"><span class="badge" style="background:#f5a800">HUL</span><span class="tname">Hull City</span></div></td><td>14</td><td class="col-w">5</td><td class="col-d">6</td><td class="col-l">3</td><td class="col-gf">19</td><td class="col-ga">14</td><td class="gd-pos">+5</td><td class="col-form"><span class="form"><i class="L" title="Loss">L</i><i class="W" title="Win">W</i><i class="W" title="Win">W</i><i class="D" title="Draw">D</i><i class="W" title="Win">W</i></span></td><td class="pts">21</td></tr>
+        <tr class="" data-pos="12" data-name="tottenham hotspur"><td class="pos">12</td><td class="team"><div class="team-in"><span class="badge" style="background:#132257">TOT</span><span class="tname">Tottenham Hotspur</span></div></td><td>14</td><td class="col-w">5</td><td class="col-d">5</td><td class="col-l">4</td><td class="col-gf">16</td><td class="col-ga">13</td><td class="gd-pos">+3</td><td class="col-form"><span class="form"><i class="L" title="Loss">L</i><i class="W" title="Win">W</i><i class="W" title="Win">W</i><i class="D" title="Draw">D</i><i class="D" title="Draw">D</i></span></td><td class="pts">20</td></tr>
+        <tr class="" data-pos="13" data-name="everton"><td class="pos">13</td><td class="team"><div class="team-in"><span class="badge" style="background:#003399">EVE</span><span class="tname">Everton</span></div></td><td>15</td><td class="col-w">4</td><td class="col-d">6</td><td class="col-l">5</td><td class="col-gf">17</td><td class="col-ga">21</td><td class="gd-neg">-4</td><td class="col-form"><span class="form"><i class="L" title="Loss">L</i><i class="D" title="Draw">D</i><i class="L" title="Loss">L</i><i class="D" title="Draw">D</i><i class="L" title="Loss">L</i></span></td><td class="pts">18</td></tr>
+        <tr class="" data-pos="14" data-name="nottingham forest"><td class="pos">14</td><td class="team"><div class="team-in"><span class="badge" style="background:#dd0000">NFO</span><span class="tname">Nottingham Forest</span></div></td><td>15</td><td class="col-w">3</td><td class="col-d">6</td><td class="col-l">6</td><td class="col-gf">15</td><td class="col-ga">20</td><td class="gd-neg">-5</td><td class="col-form"><span class="form"><i class="L" title="Loss">L</i><i class="W" title="Win">W</i><i class="D" title="Draw">D</i><i class="D" title="Draw">D</i><i class="D" title="Draw">D</i></span></td><td class="pts">15</td></tr>
+        <tr class="" data-pos="15" data-name="coventry city"><td class="pos">15</td><td class="team"><div class="team-in"><span class="badge" style="background:#59b7e3">COV</span><span class="tname">Coventry City</span></div></td><td>15</td><td class="col-w">5</td><td class="col-d">0</td><td class="col-l">10</td><td class="col-gf">16</td><td class="col-ga">33</td><td class="gd-neg">-17</td><td class="col-form"><span class="form"><i class="W" title="Win">W</i><i class="L" title="Loss">L</i><i class="W" title="Win">W</i><i class="L" title="Loss">L</i><i class="L" title="Loss">L</i></span></td><td class="pts">15</td></tr>
+        <tr class="" data-pos="16" data-name="fulham"><td class="pos">16</td><td class="team"><div class="team-in"><span class="badge" style="background:#444444">FUL</span><span class="tname">Fulham</span></div></td><td>15</td><td class="col-w">2</td><td class="col-d">7</td><td class="col-l">6</td><td class="col-gf">15</td><td class="col-ga">20</td><td class="gd-neg">-5</td><td class="col-form"><span class="form"><i class="D" title="Draw">D</i><i class="L" title="Loss">L</i><i class="D" title="Draw">D</i><i class="D" title="Draw">D</i><i class="L" title="Loss">L</i></span></td><td class="pts">13</td></tr>
+        <tr class="" data-pos="17" data-name="sunderland"><td class="pos">17</td><td class="team"><div class="team-in"><span class="badge" style="background:#eb172b">SUN</span><span class="tname">Sunderland</span></div></td><td>15</td><td class="col-w">3</td><td class="col-d">4</td><td class="col-l">8</td><td class="col-gf">12</td><td class="col-ga">23</td><td class="gd-neg">-11</td><td class="col-form"><span class="form"><i class="D" title="Draw">D</i><i class="L" title="Loss">L</i><i class="L" title="Loss">L</i><i class="W" title="Win">W</i><i class="D" title="Draw">D</i></span></td><td class="pts">13</td></tr>
+        <tr class="z-rel" data-pos="18" data-name="ipswich town"><td class="pos">18</td><td class="team"><div class="team-in"><span class="badge" style="background:#3a64a3">IPS</span><span class="tname">Ipswich Town</span></div></td><td>15</td><td class="col-w">3</td><td class="col-d">3</td><td class="col-l">9</td><td class="col-gf">18</td><td class="col-ga">31</td><td class="gd-neg">-13</td><td class="col-form"><span class="form"><i class="L" title="Loss">L</i><i class="D" title="Draw">D</i><i class="L" title="Loss">L</i><i class="L" title="Loss">L</i><i class="L" title="Loss">L</i></span></td><td class="pts">12</td></tr>
+        <tr class="z-rel" data-pos="19" data-name="manchester united"><td class="pos">19</td><td class="team"><div class="team-in"><span class="badge" style="background:#da291c">MUN</span><span class="tname">Manchester United</span></div></td><td>15</td><td class="col-w">2</td><td class="col-d">5</td><td class="col-l">8</td><td class="col-gf">19</td><td class="col-ga">32</td><td class="gd-neg">-13</td><td class="col-form"><span class="form"><i class="L" title="Loss">L</i><i class="L" title="Loss">L</i><i class="L" title="Loss">L</i><i class="W" title="Win">W</i><i class="L" title="Loss">L</i></span></td><td class="pts">11</td></tr>
+        <tr class="z-rel" data-pos="20" data-name="crystal palace"><td class="pos">20</td><td class="team"><div class="team-in"><span class="badge" style="background:#1b458f">CRY</span><span class="tname">Crystal Palace</span></div></td><td>15</td><td class="col-w">3</td><td class="col-d">2</td><td class="col-l">10</td><td class="col-gf">20</td><td class="col-ga">36</td><td class="gd-neg">-16</td><td class="col-form"><span class="form"><i class="L" title="Loss">L</i><i class="L" title="Loss">L</i><i class="L" title="Loss">L</i><i class="D" title="Draw">D</i><i class="W" title="Win">W</i></span></td><td class="pts">11</td></tr>
+      </tbody>
+    </table>
+    <div class="empty" id="empty">No club matches that search.</div>
+  </div>
+
+  <div class="legend">
+    <span><i style="background:var(--ucl)"></i>Champions League (1–4)</span>
+    <span><i style="background:var(--uel)"></i>Europa League (5)</span>
+    <span><i style="background:var(--uecl)"></i>Conference League (6)</span>
+    <span><i style="background:var(--rel)"></i>Relegation (18–20)</span>
+    <span>Form = last five, oldest → newest</span>
+  </div>
+  <p class="note">Three points for a win, one for a draw. Clubs level on points are split first by goal difference, then goals scored, then head-to-head. European places can shift with the FA Cup and League Cup winners and a possible fifth Champions League spot via UEFA coefficient.</p>
+
+  <footer>
+    <p>Unofficial fan page — not affiliated with the Premier League or any club. This is a dated snapshot, not live results. <span id="attribution-wrap" hidden><a id="attribution-link" href="#">Football data</a>. </span><span id="initial-source-note">Initial snapshot cross-checked against <a href="https://sportra.app/league/premier-league-5b517296-e7fb-4176-8642-19e4aa97c812/standings">the 2026–27 Premier League table</a>.</span></p>
+  </footer>
+</main>
+
+<script>
+  // Embedded fallback snapshot (used only if standings.json cannot be loaded).
+  // pos, club, code, colour, P, W, D, L, GF, GA, form (oldest→newest)
+  var FALLBACK = [
+    [1,"Arsenal","ARS","#ef0107",15,10,4,1,25,12,"DDDDW"],
+    [2,"Manchester City","MCI","#6cabdd",15,8,4,3,30,20,"DDWDD"],
+    [3,"Brighton & Hove Albion","BHA","#0057b8",15,8,3,4,28,11,"LLDDW"],
+    [4,"Liverpool","LIV","#c8102e",15,7,5,3,21,15,"WDWLD"],
+    [5,"Brentford","BRE","#e30613",15,6,7,2,28,13,"WWWDW"],
+    [6,"Leeds United","LEE","#b8860b",15,6,6,3,19,12,"WWLWD"],
+    [7,"Chelsea","CHE","#034694",15,7,2,6,30,27,"LLWWD"],
+    [8,"Aston Villa","AVL","#670e36",15,5,7,3,27,23,"DDWDW"],
+    [9,"Newcastle United","NEW","#241f20",15,6,4,5,21,20,"DWWLW"],
+    [10,"Bournemouth","BOU","#da291c",15,6,4,5,21,21,"WWDLL"],
+    [11,"Hull City","HUL","#f5a800",14,5,6,3,19,14,"LWWDW"],
+    [12,"Tottenham Hotspur","TOT","#132257",14,5,5,4,16,13,"LWWDD"],
+    [13,"Everton","EVE","#003399",15,4,6,5,17,21,"LDLDL"],
+    [14,"Nottingham Forest","NFO","#dd0000",15,3,6,6,15,20,"LWDDD"],
+    [15,"Coventry City","COV","#59b7e3",15,5,0,10,16,33,"WLWLL"],
+    [16,"Fulham","FUL","#444444",15,2,7,6,15,20,"DLDDL"],
+    [17,"Sunderland","SUN","#eb172b",15,3,4,8,12,23,"DLLWD"],
+    [18,"Ipswich Town","IPS","#3a64a3",15,3,3,9,18,31,"LDLLL"],
+    [19,"Manchester United","MUN","#da291c",15,2,5,8,19,32,"LLLWL"],
+    [20,"Crystal Palace","CRY","#1b458f",15,3,2,10,20,36,"LLLDW"]
+  ];
+  function zone(pos){
+    if (pos <= 4) return "z-ucl";
+    if (pos === 5) return "z-uel";
+    if (pos === 6) return "z-uecl";
+    if (pos >= 18) return "z-rel";
+    return "";
+  }
+  var tbody = document.getElementById("rows");
+  function render(teams){
+    tbody.innerHTML = "";
+    teams.forEach(function(t){
+      var pos=t.position, gd=t.goalDifference, pts=t.points;
+      var form = (t.form||"").split("").map(function(r){
+        var label = r==="W"?"Win":r==="D"?"Draw":"Loss";
+        return '<i class="'+r+'" title="'+label+'" aria-label="'+label+'">'+r+'</i>';
+      }).join("");
+      var tr = document.createElement("tr");
+      tr.className = zone(pos);
+      tr.dataset.pos = pos;
+      tr.dataset.name = t.name.toLowerCase();
+      tr.innerHTML =
+        '<td class="pos">'+pos+'</td>'+
+        '<td class="team"><div class="team-in"><span class="badge" style="background:'+t.colour+'">'+t.code+'</span>'+
+        '<span class="tname">'+t.name+'</span></div></td>'+
+        '<td>'+t.played+'</td>'+
+        '<td class="col-w">'+t.won+'</td><td class="col-d">'+t.drawn+'</td><td class="col-l">'+t.lost+'</td>'+
+        '<td class="col-gf">'+t.goalsFor+'</td><td class="col-ga">'+t.goalsAgainst+'</td>'+
+        '<td class="'+(gd>0?"gd-pos":gd<0?"gd-neg":"")+'">'+(gd>0?"+"+gd:gd)+'</td>'+
+        '<td class="col-form"><span class="form">'+form+'</span></td>'+
+        '<td class="pts">'+pts+'</td>';
+      tbody.appendChild(tr);
+    });
+    if (window.__controlsReady) apply();
+  }
+  function renderFallback(){
+    render(FALLBACK.map(function(t){
+      return {position:t[0],name:t[1],code:t[2],colour:t[3],played:t[4],won:t[5],drawn:t[6],
+        lost:t[7],goalsFor:t[8],goalsAgainst:t[9],goalDifference:t[8]-t[9],
+        points:t[5]*3+t[6],form:t[10]};
+    }));
+  }
+  function updateHero(data){
+    var teams = data.teams, leader = teams[0], second = teams[1], bottom = teams[teams.length-1];
+    var attack = teams.slice().sort(function(a,b){return b.goalsFor-a.goalsFor;})[0];
+    document.getElementById("stat-leader").textContent = leader.name;
+    document.getElementById("stat-leader-sub").textContent = leader.points + " pts from " + leader.played;
+    document.getElementById("stat-gap").textContent = (leader.points-second.points) + " pts";
+    document.getElementById("stat-gap-sub").textContent = second.name + ", " + second.points + " pts";
+    document.getElementById("stat-attack").textContent = attack.goalsFor + " goals";
+    document.getElementById("stat-attack-sub").textContent = attack.name + " · GD " + (attack.goalDifference>0?"+"+attack.goalDifference:attack.goalDifference);
+    document.getElementById("stat-bottom").textContent = bottom.name;
+    document.getElementById("stat-bottom-sub").textContent =
+      bottom.points + " pts" + (bottom.won === 0 ? " · still winless" : "");
+    var gap = leader.points - second.points;
+    document.getElementById("lede-leader").textContent =
+      leader.name + (gap > 0
+        ? " lead the table — " + gap + (gap === 1 ? " point" : " points") + " clear at the top."
+        : " lead the table, level on points with " + second.name + ".");
+    if (data.matchday) document.getElementById("matchday").textContent = data.matchday;
+    if (data.updatedAt) {
+      document.getElementById("updated-date").textContent =
+        new Date(data.updatedAt).toLocaleDateString("en-GB", {day:"numeric",month:"long",year:"numeric",timeZone:"Europe/Madrid"});
+    }
+    if (data.sourceUrl) {
+      var link = document.getElementById("source-link");
+      link.href = data.sourceUrl;
+      link.textContent = data.sourceLabel || (data.source && data.source.length <= 40 ? data.source : "standings source");
+    }
+    var creditWrap = document.getElementById("attribution-wrap");
+    var credit = document.getElementById("attribution-link");
+    var initialNote = document.getElementById("initial-source-note");
+    if (data.attribution && creditWrap && credit) {
+      credit.href = data.sourceUrl || "#";
+      credit.textContent = data.attribution;
+      creditWrap.hidden = false;
+      if (initialNote) initialNote.hidden = true;
+    }
+  }
+  renderFallback();
+  // Scheduled data file, regenerated once a day by GitHub Actions (not a live feed).
+  fetch("standings.json", {cache:"no-cache"})
+    .then(function(r){ if(!r.ok) throw new Error(r.status); return r.json(); })
+    .then(function(data){
+      if (data && Array.isArray(data.teams) && data.teams.length === 20) {
+        render(data.teams);
+        updateHero(data);
+      }
+    })
+    .catch(function(){ /* keep the embedded fallback snapshot */ });
+
+  // Filters + search
+  var filter = "all", query = "";
+  var empty = document.getElementById("empty");
+  function apply(){
+    var visible = 0;
+    Array.prototype.forEach.call(tbody.rows, function(row){
+      var pos = +row.dataset.pos;
+      var inFilter = filter==="all" ||
+        (filter==="europe" && pos<=6) ||
+        (filter==="ucl" && pos<=4) ||
+        (filter==="rel" && pos>=18);
+      var show = inFilter && row.dataset.name.indexOf(query) !== -1;
+      row.style.display = show ? "" : "none";
+      if (show) visible++;
+    });
+    empty.style.display = visible ? "none" : "block";
+  }
+  document.querySelectorAll(".chip").forEach(function(chip){
+    chip.addEventListener("click", function(){
+      document.querySelectorAll(".chip").forEach(function(c){ c.setAttribute("aria-pressed","false"); });
+      chip.setAttribute("aria-pressed","true");
+      filter = chip.dataset.filter;
+      apply();
+    });
+  });
+  window.__controlsReady = true;
+  document.getElementById("q").addEventListener("input", function(e){
+    query = e.target.value.trim().toLowerCase();
+    apply();
+  });
+
+
+</script>
+</body>
+</html>
