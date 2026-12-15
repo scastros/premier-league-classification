@@ -2,7 +2,7 @@
   "competition": "Premier League",
   "season": "2026–27",
   "matchday": 15,
-  "updatedAt": "2026-12-14T10:44:36.089Z",
+  "updatedAt": "2026-12-15T17:46:46.968Z",
   "updateMode": "scheduled-daily-not-live",
   "source": "5DollarFootballAPI",
   "sourceUrl": "https://5dollarfootballapi.com",
@@ -85,6 +85,21 @@
     },
     {
       "position": 6,
+      "name": "Hull",
+      "code": "HUL",
+      "colour": "#f5a800",
+      "played": 15,
+      "won": 6,
+      "drawn": 6,
+      "lost": 3,
+      "goalsFor": 21,
+      "goalsAgainst": 14,
+      "goalDifference": 7,
+      "points": 24,
+      "form": ""
+    },
+    {
+      "position": 7,
       "name": "Leeds",
       "code": "LEE",
       "colour": "#b8860b",
@@ -99,7 +114,7 @@
       "form": ""
     },
     {
-      "position": 7,
+      "position": 8,
       "name": "Chelsea",
       "code": "CHE",
       "colour": "#034694",
@@ -114,7 +129,7 @@
       "form": ""
     },
     {
-      "position": 8,
+      "position": 9,
       "name": "Aston Villa",
       "code": "AVL",
       "colour": "#670e36",
@@ -129,7 +144,7 @@
       "form": ""
     },
     {
-      "position": 9,
+      "position": 10,
       "name": "Newcastle",
       "code": "NEW",
       "colour": "#241f20",
@@ -144,7 +159,7 @@
       "form": ""
     },
     {
-      "position": 10,
+      "position": 11,
       "name": "Bournemouth",
       "code": "BOU",
       "colour": "#da291c",
@@ -159,32 +174,17 @@
       "form": ""
     },
     {
-      "position": 11,
-      "name": "Hull",
-      "code": "HUL",
-      "colour": "#f5a800",
-      "played": 14,
-      "won": 5,
-      "drawn": 6,
-      "lost": 3,
-      "goalsFor": 19,
-      "goalsAgainst": 14,
-      "goalDifference": 5,
-      "points": 21,
-      "form": ""
-    },
-    {
       "position": 12,
       "name": "Tottenham",
       "code": "TOT",
       "colour": "#132257",
-      "played": 14,
+      "played": 15,
       "won": 5,
       "drawn": 5,
-      "lost": 4,
+      "lost": 5,
       "goalsFor": 16,
-      "goalsAgainst": 13,
-      "goalDifference": 3,
+      "goalsAgainst": 15,
+      "goalDifference": 1,
       "points": 20,
       "form": ""
     },
@@ -281,8 +281,8 @@
     {
       "position": 19,
       "name": "Man Utd",
-      "code": "MAN",
-      "colour": "#44546a",
+      "code": "MUN",
+      "colour": "#da291c",
       "played": 15,
       "won": 2,
       "drawn": 5,
