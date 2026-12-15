@@ -1,35 +1,53 @@
 name: Scheduled Premier League table update (not live)
+
+# Runs in the morning, after the previous day's matches have finished,
+# with a late-morning backup run in case GitHub delays or drops the first
+# scheduled run (observed 2026-12-15: neither repo ran at all). The updater
+# is idempotent -- unchanged standings commit nothing -- so the backup is
+# a no-op when the first run landed. GitHub cron is always UTC:
+# 07:17 UTC = 08:17 in Madrid in winter (CET), 09:17 in summer (CEST);
+# 10:47 UTC = 11:47 in winter, 12:47 in summer.
+# To update only after each matchday instead, e.g. Tuesdays, use:
+#   - cron: "17 7 * * 2"
 on:
   schedule:
     - cron: "17 7 * * *"
-  workflow_dispatch: {}
+    - cron: "47 10 * * *" # backup if the first scheduled run is dropped
+  workflow_dispatch: {} # manual "Run workflow" button in the Actions tab
+
 permissions:
-  contents: write
+  contents: write # needed to commit the refreshed standings.json
+
 concurrency:
   group: update-table
   cancel-in-progress: false
+
 jobs:
   update:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+
       - uses: actions/setup-node@v4
         with:
           node-version: 22
+
       - name: Fetch finished standings and validate them
         env:
+          # Set ONE of these repo secrets (both set = 5DollarFootballAPI wins).
           FIVEDOLLAR_FOOTBALL_API_KEY: ${{ secrets.FIVEDOLLAR_FOOTBALL_API_KEY }}
           FOOTBALL_DATA_TOKEN: ${{ secrets.FOOTBALL_DATA_TOKEN }}
         run: node scripts/update-standings.mjs
+
       - name: Commit only if the table changed
         run: |
-          if git diff --quiet -- standings.json; then
+          if git diff --quiet -- standings.json club; then
             echo "Table unchanged — nothing to publish."
             exit 0
           fi
           git config user.name "premier-league-table-bot"
           git config user.email "premier-league-table-bot@users.noreply.github.com"
-          git add standings.json
+          git add standings.json club
           git commit -m "Scheduled standings update $(date -u +%F)"
           git push
           echo "Committed. Cloudflare Pages will redeploy automatically."
