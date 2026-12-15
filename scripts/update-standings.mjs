@@ -40,6 +40,7 @@ const FOOTBALL_DATA_URL =
 // Badge colours + short codes, keyed by normalised club name so both
 // providers (one sends TLAs, the other only names) render identically.
 const CLUBS = {
+  "man utd": ["MUN", "#da291c"],
   "arsenal": ["ARS", "#ef0107"], "arsenal fc": ["ARS", "#ef0107"],
   "manchester city": ["MCI", "#6cabdd"], "man city": ["MCI", "#6cabdd"],
   "brighton & hove albion": ["BHA", "#0057b8"], "brighton": ["BHA", "#0057b8"],
@@ -249,6 +250,46 @@ async function loadPayload() {
   return fromFootballData(await response.json());
 }
 
+
+// --- Club pages: keep the static (crawler-visible) text in sync -------
+// Club pages refresh themselves in the browser from standings.json, but
+// search engines and no-JS visitors read the baked-in summary and meta
+// description. Rewrite those from the same validated table on every run
+// so they never drift from the scheduled snapshot.
+function ordinal(n) {
+  const s = ["th", "st", "nd", "rd"], v = n % 100;
+  return n + (s[(v - 20) % 10] || s[v] || s[0]);
+}
+
+async function syncClubPages(teams) {
+  const { readdir } = await import("node:fs/promises");
+  let slugs = [];
+  try { slugs = await readdir(join(root, "club")); } catch { return 0; }
+  let changed = 0;
+  for (const slug of slugs) {
+    const path = join(root, "club", slug, "index.html");
+    let html;
+    try { html = await readFile(path, "utf8"); } catch { continue; }
+    const code = html.match(/x\.code==="([A-Z]+)"/)?.[1];
+    const name = html.match(/<h1>([^<]+)<\/h1>/)?.[1];
+    const t = teams.find((team) => team.code === code);
+    if (!t || !name) continue;
+    const gd = t.goalDifference > 0 ? "+" + t.goalDifference : String(t.goalDifference);
+    const meta = `What position is ${name} in the Premier League? ${name} are ${ordinal(t.position)} with ${t.points} points from ${t.played} games. Updated daily, snapshot not live.`;
+    const en = `${name} are <strong>${ordinal(t.position)}</strong> in the Premier League with <strong>${t.points} points</strong> from ${t.played} games (${t.won} won, ${t.drawn} drawn, ${t.lost} lost; goal difference ${gd}).`;
+    const es = `El ${name} va <strong>${t.position}º</strong> en Premier League con <strong>${t.points} puntos</strong> en ${t.played} partidos (${t.won} ganados, ${t.drawn} empatados, ${t.lost} perdidos; diferencia de goles ${gd}). ¿Cómo van? Así van.`;
+    const row = `<td>${t.played}</td><td>${t.won}</td><td>${t.drawn}</td><td>${t.lost}</td><td>${t.goalsFor}</td><td>${t.goalsAgainst}</td><td>${gd}</td><td><strong>${t.points}</strong></td>`;
+    const next = html
+      .replace(/(<meta name="description" content=")[^"]*(")/, `$1${meta}$2`)
+      .replace(/(<p class="pos" id="pos">)[^<]*(<\/p>)/, `$1${t.position}$2`)
+      .replace(/(<p id="summary-en">)[\s\S]*?(<\/p>)/, `$1${en}$2`)
+      .replace(/(<p lang="es" id="summary-es">)[\s\S]*?(<\/p>)/, `$1${es}$2`)
+      .replace(/(<tr id="row">)[\s\S]*?(<\/tr>)/, `$1${row}$2`);
+    if (next !== html) { await writeFile(path, next); changed += 1; }
+  }
+  return changed;
+}
+
 const { teams, matchday, season, source, sourceLabel, sourceUrl, attribution } = await loadPayload();
 
 let previous = null;
@@ -256,7 +297,8 @@ try { previous = JSON.parse(await readFile(outPath, "utf8")); } catch { /* first
 
 if (previous && JSON.stringify(previous.teams) === JSON.stringify(teams)
   && previous.source === source) {
-  console.log(`Standings unchanged (${source}); standings.json left as-is.`);
+  const synced = await syncClubPages(teams);
+  console.log(`Standings unchanged (${source}); standings.json left as-is, ${synced} club page(s) re-synced.`);
   process.exit(0);
 }
 
@@ -273,4 +315,5 @@ const data = {
 };
 
 await writeFile(outPath, JSON.stringify(data, null, 2) + "\n");
-console.log(`Updated standings.json from ${source}: ${teams[0].name} top on ${teams[0].points} pts, ${teams[19].name} bottom on ${teams[19].points} pts.`);
+const syncedPages = await syncClubPages(teams);
+console.log(`Updated standings.json from ${source}: ${teams[0].name} top on ${teams[0].points} pts, ${teams[19].name} bottom on ${teams[19].points} pts; ${syncedPages} club page(s) re-synced.`);
