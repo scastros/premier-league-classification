@@ -41,7 +41,7 @@ jobs:
 
       - name: Commit only if the table changed
         run: |
-          if git diff --quiet -- standings.json club; then
+          if git diff --quiet -- standings.json club index.html en es fr de it pt; then
             echo "Table unchanged — nothing to publish."
             exit 0
           fi
