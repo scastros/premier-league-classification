@@ -290,6 +290,48 @@ async function syncClubPages(teams) {
   return changed;
 }
 
+
+// --- Main pages: keep baked-in table/hero/date in sync ----------------
+// Same reason as club pages: crawlers/no-JS read the static rows.
+function clubSlug(n){return n.normalize('NFKD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');}
+function zoneClass(pos){return pos<=4?'z-ucl':pos===5?'z-uel':pos===6?'z-uecl':pos>=18?'z-rel':'';}
+async function syncMainPages(teams, matchday, sourceLabel, sourceUrl, attribution, updatedAt){
+  const leader=teams[0], second=teams[1], bottom=teams[19];
+  const gap=leader.points-second.points;
+  const attack=[...teams].sort((a,b)=>b.goalsFor-a.goalsFor)[0];
+  const dateStr=new Date(updatedAt).toLocaleDateString('en-GB',{day:'numeric',month:'long',year:'numeric',timeZone:'Europe/Madrid'});
+  const rows=teams.map(t=>{
+    const gd=t.goalDifference>0?'+'+t.goalDifference:String(t.goalDifference);
+    const gdCls=t.goalDifference>0?'gd-pos':t.goalDifference<0?'gd-neg':'';
+    const form=(t.form||'').split('').map(f=>`<i class="${f}" title="${f==='W'?'Win':f==='D'?'Draw':'Loss'}">${f}</i>`).join('');
+    return `        <tr class="${zoneClass(t.position)}" data-pos="${t.position}" data-name="${t.name.toLowerCase()}"><td class="pos">${t.position}</td><td class="team"><div class="team-in"><span class="badge" style="background:${t.colour}">${t.code}</span><span class="tname"><a href="/club/${clubSlug(t.name)}/" style="color:inherit;text-decoration:none">${t.name}</a></span></div></td><td>${t.played}</td><td class="col-w">${t.won}</td><td class="col-d">${t.drawn}</td><td class="col-l">${t.lost}</td><td class="col-gf">${t.goalsFor}</td><td class="col-ga">${t.goalsAgainst}</td><td class="${gdCls}">${gd}</td><td class="col-form"><span class="form">${form}</span></td><td class="pts">${t.points}</td></tr>`;
+  }).join('\n');
+  const lede=gap>0?`${leader.name} lead the table — ${gap} point${gap===1?'':'s'} clear at the top.`:`${leader.name} lead the table, level on points with ${second.name}.`;
+  let changed=0;
+  for(const lang of ['','en','es','fr','de','it','pt']){
+    const path=lang?join(root,lang,'index.html'):join(root,'index.html');
+    let html; try{html=await readFile(path,'utf8');}catch{continue;}
+    const next=html
+      .replace(/(<tbody id="rows">)[\s\S]*?(<\/tbody>)/,`$1\n${rows}\n      $2`)
+      .replace(/(<span id="lede-leader">)[^<]*(<\/span>)/,`$1${lede}$2`)
+      .replace(/(<div class="v" id="stat-leader">)[^<]*(<\/div>)/,`$1${leader.name}$2`)
+      .replace(/(<div class="s" id="stat-leader-sub">)[^<]*(<\/div>)/,`$1${leader.points} pts from ${leader.played}$2`)
+      .replace(/(<div class="v" id="stat-gap">)[^<]*(<\/div>)/,`$1${gap} pts$2`)
+      .replace(/(<div class="s" id="stat-gap-sub">)[^<]*(<\/div>)/,`$1${second.name}, ${second.points} pts$2`)
+      .replace(/(<div class="v" id="stat-attack">)[^<]*(<\/div>)/,`$1${attack.goalsFor} goals$2`)
+      .replace(/(<div class="s" id="stat-attack-sub">)[^<]*(<\/div>)/,`$1${attack.name} · GD ${attack.goalDifference>0?'+':''}${attack.goalDifference}$2`)
+      .replace(/(<div class="v" id="stat-bottom">)[^<]*(<\/div>)/,`$1${bottom.name}$2`)
+      .replace(/(<div class="s" id="stat-bottom-sub">)[^<]*(<\/div>)/,`$1${bottom.points} pts${bottom.won===0?' · still winless':''}$2`)
+      .replace(/(<strong id="updated-date">)[^<]*(<\/strong>)/,`$1${dateStr}$2`)
+      .replace(/(<span id="matchday">)[^<]*(<\/span>)/,`$1${matchday??''}$2`)
+      .replace(/<a id="source-link" href="[^"]*">[^<]*<\/a>/,`<a id="source-link" href="${sourceUrl}">${sourceLabel}</a>`)
+      .replace(/<span id="attribution-wrap" hidden><a id="attribution-link" href="[^"]*">[^<]*<\/a>/,`<span id="attribution-wrap"><a id="attribution-link" href="${sourceUrl}">${attribution}</a>`)
+      .replace(/<span id="initial-source-note">[\s\S]*?<\/span>/,'');
+    if(next!==html){await writeFile(path,next);changed++;}
+  }
+  return changed;
+}
+
 const { teams, matchday, season, source, sourceLabel, sourceUrl, attribution } = await loadPayload();
 
 let previous = null;
@@ -298,7 +340,8 @@ try { previous = JSON.parse(await readFile(outPath, "utf8")); } catch { /* first
 if (previous && JSON.stringify(previous.teams) === JSON.stringify(teams)
   && previous.source === source) {
   const synced = await syncClubPages(teams);
-  console.log(`Standings unchanged (${source}); standings.json left as-is, ${synced} club page(s) re-synced.`);
+  const syncedMain = await syncMainPages(teams, matchday, sourceLabel, sourceUrl, attribution, previous.updatedAt || new Date().toISOString());
+  console.log(`Standings unchanged (${source}); standings.json left as-is, ${synced} club page(s), ${syncedMain} main page(s) re-synced.`);
   process.exit(0);
 }
 
@@ -316,4 +359,5 @@ const data = {
 
 await writeFile(outPath, JSON.stringify(data, null, 2) + "\n");
 const syncedPages = await syncClubPages(teams);
-console.log(`Updated standings.json from ${source}: ${teams[0].name} top on ${teams[0].points} pts, ${teams[19].name} bottom on ${teams[19].points} pts; ${syncedPages} club page(s) re-synced.`);
+const syncedMainPages = await syncMainPages(teams, matchday, sourceLabel, sourceUrl, attribution, data.updatedAt);
+console.log(`Updated standings.json from ${source}: ${teams[0].name} top on ${teams[0].points} pts, ${teams[19].name} bottom on ${teams[19].points} pts; ${syncedPages} club page(s), ${syncedMainPages} main page(s) re-synced.`);
